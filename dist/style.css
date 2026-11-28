@@ -139,6 +139,7 @@ a { color: var(--mint); }
   white-space: nowrap;
 }
 .pill-btn:hover { border-color: var(--mint); }
+.hub-link { text-decoration: none; display: inline-flex; align-items: center; color: inherit; }
 
 .room-pill {
   color: var(--amber);
