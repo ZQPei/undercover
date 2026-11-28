@@ -7,6 +7,7 @@ import {
   validateConfig,
   viewForPlayer,
 } from './dist/engine/game.mjs';
+import { buildMatchRecord } from './history-service.mjs';
 
 export const roomLifetime = 24 * 60 * 60 * 1000;
 const ROOM_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -195,6 +196,7 @@ export function roomRequest(room, { method, endpoint, data, authorization, since
   }
 
   const statsEvents = [];
+  let matchRecord = null;
 
   if (endpoint === 'config') {
     if (!isOwner) throw new RequestError(403, '只有房主可以修改房间配置。');
@@ -269,6 +271,7 @@ export function roomRequest(room, { method, endpoint, data, authorization, since
       room.game = applyAction(room.game, member.id, data.action);
       if (!wasGameOver && room.game.phase === 'gameover') {
         statsEvents.push({ type: 'game_finished', winner: room.game.winner });
+        matchRecord = buildMatchRecord(room);
       }
     } catch (error) {
       if (error instanceof EngineError) throw new RequestError(error.status, error.message);
@@ -283,5 +286,5 @@ export function roomRequest(room, { method, endpoint, data, authorization, since
 
   room.revision += 1;
   room.touched = Date.now();
-  return { status: 200, body: { room: buildView(room, member, publicOrigin) }, statsEvents };
+  return { status: 200, body: { room: buildView(room, member, publicOrigin) }, statsEvents, matchRecord };
 }

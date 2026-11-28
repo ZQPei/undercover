@@ -11,6 +11,7 @@ import {
   roomRoute,
 } from './room-service.mjs';
 import { applyStatsEvent, buildStatsReport, createEmptyStats, hashVisitor } from './stats-service.mjs';
+import { matchSummaryItem } from './history-service.mjs';
 
 const port = Number(process.env.PORT ?? 8769);
 const host = process.env.BIND_HOST ?? '127.0.0.1';
@@ -18,6 +19,8 @@ const publicOrigin = process.env.PUBLIC_ORIGIN ? new URL(process.env.PUBLIC_ORIG
 const rooms = new Map();
 const roomLimit = 200;
 let statsStore = createEmptyStats();
+const matchHistory = [];
+const matchDetailRoute = /^\/api\/matches\/([a-z0-9_-]{6,64})$/;
 
 const media = {
   html: 'text/html; charset=utf-8',
@@ -49,6 +52,20 @@ async function handleApi(request, response, url) {
   if (method === 'GET' && url.pathname === '/api/stats') {
     const days = Number(url.searchParams.get('days') || 30);
     return json(response, 200, buildStatsReport(statsStore, { days }));
+  }
+  if (method === 'GET' && url.pathname === '/api/matches') {
+    const limit = Math.max(1, Math.min(100, Number(url.searchParams.get('limit') || 30)));
+    const offset = Math.max(0, Number(url.searchParams.get('offset') || 0));
+    return json(response, 200, {
+      total: matchHistory.length,
+      matches: matchHistory.slice(offset, offset + limit).map(matchSummaryItem),
+    });
+  }
+  const detailMatch = matchDetailRoute.exec(url.pathname);
+  if (method === 'GET' && detailMatch) {
+    const found = matchHistory.find(m => m.id === detailMatch[1]);
+    if (!found) return json(response, 404, { error: '未找到该局战报。' });
+    return json(response, 200, { match: found });
   }
   if (method === 'POST' && headers.origin) {
     const sameHost =
@@ -95,6 +112,10 @@ async function handleApi(request, response, url) {
     visitorHash,
   });
   recordEvents(result.statsEvents);
+  if (result.matchRecord) {
+    matchHistory.unshift(result.matchRecord);
+    if (matchHistory.length > 200) matchHistory.length = 200;
+  }
   const current = rooms.get(id);
   if (current && current.members.length === 0) rooms.delete(id);
   return json(response, result.status, result.body);

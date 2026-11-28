@@ -534,6 +534,42 @@ a { color: var(--mint); }
 .bar-fill.zero { background: var(--line); opacity: 0.5; }
 .bar-day { font-size: 0.65rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+.modal-tabs {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  margin-bottom: 0.9rem;
+}
+.modal-tab {
+  min-height: 32px;
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.modal-tab.active { background: var(--mint-bg); color: var(--mint); }
+
+.match-list { display: grid; gap: 0.55rem; }
+.match-item {
+  width: 100%;
+  text-align: left;
+  padding: 0.78rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  display: grid;
+  gap: 0.35rem;
+}
+.match-item:hover { border-color: var(--mint); }
+.match-item-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.45rem; }
+.match-players-line { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
 .toast {
   position: fixed;
   left: 50%;

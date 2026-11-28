@@ -271,6 +271,7 @@ export function createGame({
 
   return {
     mode,
+    startedAt: Date.now(),
     ownerId: ownerId || gamePlayers[0].id,
     config: cfg,
     pairId: picked.pairId,
